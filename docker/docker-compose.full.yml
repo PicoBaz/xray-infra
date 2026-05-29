@@ -1,0 +1,82 @@
+version: "3.8"
+
+networks:
+  xray-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  marzban-data:
+  nginx-certs:
+  nginx-logs:
+
+services:
+  xray:
+    image: teddysun/xray:latest
+    container_name: xray
+    restart: always
+    networks:
+      - xray-net
+    volumes:
+      - /etc/xray:/etc/xray:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/log/xray:/var/log/xray
+    ports:
+      - "10000-10010:10000-10010"
+    healthcheck:
+      test: ["CMD", "xray", "version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx
+    restart: always
+    networks:
+      - xray-net
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/nginx/sites-available:/etc/nginx/conf.d:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      - xray
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  marzban:
+    image: gozargah/marzban:latest
+    container_name: marzban
+    restart: always
+    networks:
+      - xray-net
+    env_file:
+      - /opt/marzban/.env
+    volumes:
+      - marzban-data:/var/lib/marzban
+      - /etc/xray:/etc/xray:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - xray
+      - nginx
+
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: always
+    networks:
+      - xray-net
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - WATCHTOWER_NOTIFICATIONS=off

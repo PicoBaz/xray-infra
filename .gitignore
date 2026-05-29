@@ -1,0 +1,9 @@
+.credentials
+logs/*.log
+*.tar.gz
+*.bak
+.env
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
