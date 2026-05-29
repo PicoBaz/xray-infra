@@ -1,6 +1,5 @@
 # XRAY-INFRA — Production V2Ray/Xray Infrastructure
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)]()
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%2B-orange.svg)]()
 [![Debian](https://img.shields.io/badge/Debian-11%2B-red.svg)]()
